@@ -39,7 +39,6 @@ dialog{width:min(96vw,1120px);background:#0e0b1b;color:white;border:1px solid #5
 dialog::backdrop{background:#03010af2}
 dialog div{display:flex;justify-content:space-between;align-items:center;padding:5px 18px}
 video{display:block;width:100%;max-height:76svh;background:black}
-video::cue{color:white;background:#100c21fa;font-size:85%}
 :lang(es) h1{font-size:3.95vw}
 @media(min-aspect-ratio: 14/10){.scene{object-fit:contain;height:auto;bottom:10%}}
 @media(max-aspect-ratio:14/10){.scene{height:auto;width:70%;bottom:18%}main{padding-block:6vw}}
@@ -63,10 +62,10 @@ footer{font-size:13px;min-height:54px}
 <main><img class="scene" src="stage.png" width="1672" height="941" alt="" fetchpriority="high">
 <section class="copy"><div class="label">Coming soon</div><h1><span>Find your voice.</span><span>Build your confidence.</span><span>Change your world.</span></h1>
 <p>A bilingual public speaking course for high school students.</p>
-<button id="play" aria-haspopup="dialog"><span>Watch the trailer</span><small>1:30</small></button></section></main>
+<button id="play" aria-haspopup="dialog"><span>Watch the trailer</span><small>2:13</small></button></section></main>
 <footer><strong>BuildYourVoice.org</strong><b lang="es">Desarrolla tu voz.</b></footer>
 <dialog aria-labelledby="title"><div><strong id="title">Build Your Voice</strong><button id="dismiss">Close ×</button></div>
-<video controls playsinline preload="none" src="trailer.mp4"><track kind="subtitles" label="Español" srclang="es" src="es.vtt"></video></dialog>
+<video controls playsinline preload="none" src="trailer.mp4?v=c4c6e187" aria-labelledby="title"></video></dialog>
 <script>
 const $=s=>document.querySelector(s), modal=$('dialog'),movie=$('video'),langs=document.querySelectorAll('nav button');
 const fields=['.label','h1 span:first-child','h1 span:nth-child(2)','h1 span:last-child','p','#play span','#dismiss'];
@@ -79,7 +78,6 @@ document.title='Build Your Voice · '+$('.label').textContent;
 langs.forEach(b=>b.setAttribute('aria-pressed',b.lang===lang));
 $('img').alt=spanish?'Imani habla al micrófono mientras Jordan, Maya y Mateo la escuchan.':'Imani speaks into the microphone as Jordan, Maya and Mateo listen.';
 $('footer b').lang=spanish?'en':'es';$('footer b').textContent=spanish?'Build your voice.':'Desarrolla tu voz.';
-movie.textTracks[0].mode=spanish?'showing':'disabled';
 }
 langs.forEach(b=>b.onclick=()=>{render(b.lang);try{localStorage.setItem('byv-language',b.lang)}catch{}});
 let language=new URLSearchParams(location.search).get('lang');
