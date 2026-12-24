@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b0819">
+<meta name="description" content="Build Your Voice — a bilingual public speaking course for high school students. Coming soon.">
+<title>Build Your Voice · Coming soon</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0a0716;color:#fff;font-family:Inter,"Helvetica Neue",Arial,sans-serif;min-height:100svh;display:flex;flex-direction:column;position:relative;isolation:isolate;overflow-x:hidden}
+body:before{content:"";position:absolute;inset:0;z-index:-2;background:linear-gradient(90deg,#090616 12%,transparent 72%),linear-gradient(0deg,#090616 3%,transparent 50%,#09061688),url(stage.png) center top/cover;filter:blur(22px);clip-path:inset(0)}
+header,footer,nav,button,.brand,.label{display:flex;align-items:center}
+header,footer{justify-content:space-between;margin:0 4vw}
+header{padding:clamp(22px,3vw,48px) 0}
+.brand{font-size:clamp(20px,2.35vw,44px);font-weight:800;letter-spacing:-.05em;gap:.4em}
+svg{width:1.35em;height:1.35em}
+button{background:none;border:0;color:inherit;font:inherit;cursor:pointer;min-height:44px}
+button:focus-visible{outline:3px solid #fff;outline-offset:4px}
+nav{font-weight:600;gap:.6em;font-size:clamp(15px,1.3vw,24px)}
+nav button{border-bottom:3px solid transparent;padding:0 2px}
+nav button[aria-pressed=true]{border-color:#c989ff}
+nav button:hover{color:#e6bcff}
+main{flex:1;display:flex;align-items:center;padding:3vw 4vw 6vw}
+.scene{position:absolute;z-index:-1;width:70%;right:0;bottom:9%;height:87%;object-fit:cover;object-position:center;mask-image:linear-gradient(to right,transparent,#000 16%),linear-gradient(transparent,#000 23%,#000 90%,transparent);mask-composite:intersect}
+.copy{width:34vw;text-shadow:0 2px 15px #10091c}
+.label{letter-spacing:.24em;font-size:clamp(14px,1.45vw,28px);text-transform:uppercase;color:#d5adff;font-weight:700;gap:1em}
+.label:before{content:'';width:.8em;height:.8em;border-radius:100%;background:#c58aff;box-shadow:0 0 18px #ab55ff}
+h1{letter-spacing:-.05em;font-size:4.38vw;line-height:1.05;margin:.38em 0}
+h1 span{display:block}
+h1 span:last-child{color:#d6b3ff}
+p{font-size:clamp(17px,1.6vw,32px);line-height:1.4;max-width:27vw;margin:0 0 1.5em}
+#play{font-weight:700;font-size:clamp(17px,1.55vw,28px);background:linear-gradient(113deg,#7334ec,#8924d9);border-radius:.65em;padding:.83em 1.1em;gap:.65em}
+#play:hover{filter:brightness(1.12)}
+#play:before{content:"";border-left:.74em solid white;border-block:.46em solid transparent}
+small{font-weight:400}
+footer{border-top:1px solid #b88adb99;min-height:74px;padding:1.25em 0;font-size:clamp(14px,1.3vw,24px)}
+dialog{width:min(96vw,1120px);background:#0e0b1b;color:white;border:1px solid #56416c;border-radius:16px;padding:0;overflow:auto}
+dialog::backdrop{background:#03010af2}
+dialog div{display:flex;justify-content:space-between;align-items:center;padding:5px 18px}
+video{display:block;width:100%;max-height:76svh;background:black}
+video::cue{color:white;background:#100c21fa;font-size:85%}
+:lang(es) h1{font-size:3.95vw}
+@media(min-aspect-ratio: 14/10){.scene{object-fit:contain;height:auto;bottom:10%}}
+@media(max-aspect-ratio:14/10){.scene{height:auto;width:70%;bottom:18%}main{padding-block:6vw}}
+@media(max-width:780px),(max-aspect-ratio:11/10){
+body:before{display:none}header{margin:0 5vw;padding:12px 0}.brand{font-size:clamp(17px,4.7vw,28px)}nav{font-size:14px;gap:6px}
+main{flex-direction:column;justify-content:center;padding:0 0 28px}
+.scene{position:relative;inset:auto;width:100%;height:auto;mask-image:linear-gradient(transparent,#000 19%,#000 79%,transparent)}
+.copy{text-align:center;width:100%;padding:0 4vw;margin-top:-2vw}
+.label,#play{justify-content:center;margin:auto}
+h1,:lang(es) h1{font-size:min(8.5vw,55px);line-height:1.09;margin:.46em 0}
+:lang(es) h1{font-size:min(8vw,52px)}
+p{max-width:24em;margin:0 auto 1.25em;text-wrap:balance}
+footer{font-size:13px;min-height:54px}
+}
+@media(max-width:370px){nav{font-size:12px}.brand{font-size:15px}}
+</style>
+</head>
+<body>
+<header><div class="brand"><svg viewBox="0 0 48 48" fill="none" stroke="#ae5aff" stroke-width="5.5" stroke-linecap="round" aria-hidden="true"><path d="M5 20v8m9-16v24m10-31v38m10-29v20m9-15v10"/></svg>Build Your Voice</div>
+<nav aria-label="Language / Idioma"><button lang="en">English</button><span aria-hidden="true">/</span><button lang="es">Español</button></nav></header>
+<main><img class="scene" src="stage.png" width="1672" height="941" alt="" fetchpriority="high">
+<section class="copy"><div class="label">Coming soon</div><h1><span>Find your voice.</span><span>Build your confidence.</span><span>Change your world.</span></h1>
+<p>A bilingual public speaking course for high school students.</p>
+<button id="play" aria-haspopup="dialog"><span>Watch the trailer</span><small>1:30</small></button></section></main>
+<footer><strong>BuildYourVoice.org</strong><b lang="es">Desarrolla tu voz.</b></footer>
+<dialog aria-labelledby="title"><div><strong id="title">Build Your Voice</strong><button id="dismiss">Close ×</button></div>
+<video controls playsinline preload="none" src="trailer.mp4"><track kind="subtitles" label="Español" srclang="es" src="es.vtt"></video></dialog>
+<script>
+const $=s=>document.querySelector(s), modal=$('dialog'),movie=$('video'),langs=document.querySelectorAll('nav button');
+const fields=['.label','h1 span:first-child','h1 span:nth-child(2)','h1 span:last-child','p','#play span','#dismiss'];
+const en=fields.map(f=>$(f).textContent), es=['Próximamente','Encuentra tu voz.','Gana confianza en ti.','Cambia tu mundo.','Un curso bilingüe para estudiantes de preparatoria que quieren aprender a hablar en público.','Mira el tráiler','Cerrar ×'];
+function render(lang){
+const spanish=lang==='es';
+document.documentElement.lang=lang;
+fields.forEach((f,i)=>$(f).textContent=(spanish?es:en)[i]);
+document.title='Build Your Voice · '+$('.label').textContent;
+langs.forEach(b=>b.setAttribute('aria-pressed',b.lang===lang));
+$('img').alt=spanish?'Imani habla al micrófono mientras Jordan, Maya y Mateo la escuchan.':'Imani speaks into the microphone as Jordan, Maya and Mateo listen.';
+$('footer b').lang=spanish?'en':'es';$('footer b').textContent=spanish?'Build your voice.':'Desarrolla tu voz.';
+movie.textTracks[0].mode=spanish?'showing':'disabled';
+}
+langs.forEach(b=>b.onclick=()=>{render(b.lang);try{localStorage.setItem('byv-language',b.lang)}catch{}});
+let language=new URLSearchParams(location.search).get('lang');
+try{language ||=localStorage.getItem('byv-language')}catch{}
+render((language||navigator.language).startsWith('es')?'es':'en');
+$('#play').onclick=()=>{modal.showModal();movie.play().catch(()=>{})};
+$('#dismiss').onclick=()=>modal.close();
+modal.onclick=e=>{if(e.target===modal)modal.close()};
+modal.onclose=()=>{movie.pause();movie.currentTime=0};
+</script></body></html>
