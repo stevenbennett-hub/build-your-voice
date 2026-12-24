@@ -63,7 +63,7 @@ footer{font-size:13px;min-height:54px}
 <section class="copy"><div class="label">Coming soon</div><h1><span>Find your voice.</span><span>Build your confidence.</span><span>Change your world.</span></h1>
 <p>A bilingual public speaking course for high school students.</p>
 <button id="play" aria-haspopup="dialog"><span>Watch the trailer</span><small>2:13</small></button></section></main>
-<footer><strong>BuildYourVoice.org</strong><b lang="es">Desarrolla tu voz.</b></footer>
+<footer><strong>BuildYourVoice.org</strong><b>Build your voice.</b></footer>
 <dialog aria-labelledby="title"><div><strong id="title">Build Your Voice</strong><button id="dismiss">Close ×</button></div>
 <video controls playsinline preload="none" src="trailer.mp4?v=c4c6e187" aria-labelledby="title"></video></dialog>
 <script>
@@ -77,7 +77,7 @@ fields.forEach((f,i)=>$(f).textContent=(spanish?es:en)[i]);
 document.title='Build Your Voice · '+$('.label').textContent;
 langs.forEach(b=>b.setAttribute('aria-pressed',b.lang===lang));
 $('img').alt=spanish?'Imani habla al micrófono mientras Jordan, Maya y Mateo la escuchan.':'Imani speaks into the microphone as Jordan, Maya and Mateo listen.';
-$('footer b').lang=spanish?'en':'es';$('footer b').textContent=spanish?'Build your voice.':'Desarrolla tu voz.';
+$('footer b').textContent=spanish?'Desarrolla tu voz.':'Build your voice.';
 }
 langs.forEach(b=>b.onclick=()=>{render(b.lang);try{localStorage.setItem('byv-language',b.lang)}catch{}});
 let language=new URLSearchParams(location.search).get('lang');
