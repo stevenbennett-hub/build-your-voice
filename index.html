@@ -69,11 +69,11 @@ footer{font-size:13px;min-height:54px}
 <button id="play" aria-haspopup="dialog"><span>Watch the trailer</span><small>2:13</small></button></section></main>
 <footer><strong>BuildYourVoice.org</strong><b>Build your voice.</b></footer>
 <dialog aria-labelledby="title"><div><strong id="title">Build Your Voice</strong><button id="dismiss">Close ×</button></div>
-<video controls playsinline preload="metadata" src="trailer.mp4" aria-labelledby="title">
+<video controls playsinline preload="metadata" aria-labelledby="title">
 <track kind="subtitles" srclang="en" label="English" src="trailer.en.vtt">
 <track kind="subtitles" srclang="es" label="Español" src="trailer.es.vtt">
 </video>
-<div id="help"><span id="status" role="status"></span><button hidden id="retry">Try again</button><a id="direct" href="trailer.mp4?v=51dfd006" target="_blank" rel="noopener">Open video directly ↗</a></div></dialog>
+<div id="help"><span id="status" role="status"></span><button hidden id="retry">Try again</button><a id="direct" href="voice-mobile-v8.mp4" target="_blank" rel="noopener">Open video directly ↗︎</a></div></dialog>
 <script>
 const $=s=>document.querySelector(s), modal=$('dialog'),movie=$('video'),langs=document.querySelectorAll('nav button');
 const fields=['.label','h1 span:first-child','h1 span:nth-child(2)','h1 span:last-child','p','#play span','#dismiss'];
@@ -82,7 +82,7 @@ function render(lang){
 const spanish=lang==='es';
 document.documentElement.lang=lang;
 $('#retry').textContent=spanish?'Volver a intentar':'Try again';
-$('#direct').textContent=spanish?'Abrir el video directamente ↗':'Open video directly ↗';
+$('#direct').textContent=spanish?'Abrir el video directamente ↗︎':'Open video directly ↗︎';
 fields.forEach((f,i)=>$(f).textContent=(spanish?es:en)[i]);
 document.title='Build Your Voice · '+$('.label').textContent;
 langs.forEach(b=>b.setAttribute('aria-pressed',b.lang===lang));
@@ -93,8 +93,12 @@ langs.forEach(b=>b.onclick=()=>{render(b.lang);try{localStorage.setItem('byv-lan
 let language=new URLSearchParams(location.search).get('lang');
 try{language ||=localStorage.getItem('byv-language')}catch{}
 render((language||navigator.language).startsWith('es')?'es':'en');
-const stream=movie.src, retry=$('#retry'), notice=$('#status');
-let localURL, controller, attempt=0;
+const mobile=$('#direct').href;
+const smallScreen=matchMedia('(max-width: 900px), (pointer: coarse)').matches || /iPhone|iPad|iPod/.test(navigator.userAgent);
+const stream=smallScreen?mobile:new URL('trailer.mp4',location.href).href;
+movie.src=stream;
+const retry=$('#retry'), notice=$('#status');
+let localURL, controller, attempt=0, alternate=false;
 function message(en,es,again=true){
   notice.textContent=document.documentElement.lang==='es'?es:en;
   retry.hidden=!again;
@@ -114,6 +118,13 @@ async function recover(){
   if(!modal.open || controller)return;
   if(localURL)return failed();
   ++attempt;
+  if(!alternate){
+    alternate=true;
+    movie.src=smallScreen?'trailer.mp4':mobile;
+    movie.load();
+    start();
+    return;
+  }
   const request=controller=new AbortController();
   message('Loading a full copy…','Cargando el video completo…',false);
   try{
@@ -137,7 +148,13 @@ $('#play').onclick=()=>{
 };
 retry.onclick=()=>{
   message('','',false);
-  if(movie.error)movie.load();
+  if(movie.error){
+    alternate=false;
+    movie.src=stream;
+    if(localURL)URL.revokeObjectURL(localURL);
+    localURL=null;
+    movie.load();
+  }
   start();
 };
 $('#dismiss').onclick=()=>modal.close();
@@ -147,7 +164,8 @@ modal.onclose=()=>{
   controller?.abort();
   controller=null;
   movie.pause();
-  if(localURL || movie.error){
+  if(alternate || localURL || movie.error){
+    alternate=false;
     movie.src=stream;
     if(localURL)URL.revokeObjectURL(localURL);
     localURL=null;
