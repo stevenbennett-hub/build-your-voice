@@ -38,7 +38,7 @@ footer{border-top:1px solid #b88adb99;min-height:74px;padding:1.25em 0;font-size
 dialog{width:min(96vw,1120px);background:#0e0b1b;color:white;border:1px solid #56416c;border-radius:16px;padding:0;overflow:auto}
 dialog::backdrop{background:#03010af2}
 dialog div{display:flex;justify-content:space-between;align-items:center;padding:5px 18px}
-video{display:block;width:100%;max-height:76svh;background:black}
+video{display:block;width:100%;aspect-ratio:16/9;max-height:66svh;background:black}
 :lang(es) h1{font-size:3.95vw}
 @media(min-aspect-ratio: 14/10){.scene{object-fit:contain;height:auto;bottom:10%}}
 @media(max-aspect-ratio:14/10){.scene{height:auto;width:70%;bottom:18%}main{padding-block:6vw}}
@@ -54,6 +54,10 @@ p{max-width:24em;margin:0 auto 1.25em;text-wrap:balance}
 footer{font-size:13px;min-height:54px}
 }
 @media(max-width:370px){nav{font-size:12px}.brand{font-size:15px}}
+#help{flex-wrap:wrap;gap:6px 14px;font-size:15px;padding:10px 16px}
+#help a{color:#e5caff;padding:10px 0}
+#retry{font-weight:700}
+#retry[hidden],#status:empty{display:none}
 </style>
 </head>
 <body>
@@ -65,10 +69,11 @@ footer{font-size:13px;min-height:54px}
 <button id="play" aria-haspopup="dialog"><span>Watch the trailer</span><small>2:13</small></button></section></main>
 <footer><strong>BuildYourVoice.org</strong><b>Build your voice.</b></footer>
 <dialog aria-labelledby="title"><div><strong id="title">Build Your Voice</strong><button id="dismiss">Close ×</button></div>
-<video controls playsinline preload="none" src="trailer.mp4?v=51dfd006" aria-labelledby="title">
+<video controls playsinline preload="metadata" src="trailer.mp4" aria-labelledby="title">
 <track kind="subtitles" srclang="en" label="English" src="trailer.en.vtt">
 <track kind="subtitles" srclang="es" label="Español" src="trailer.es.vtt">
-</video></dialog>
+</video>
+<div id="help"><span id="status" role="status"></span><button hidden id="retry">Try again</button><a id="direct" href="trailer.mp4?v=51dfd006" target="_blank" rel="noopener">Open video directly ↗</a></div></dialog>
 <script>
 const $=s=>document.querySelector(s), modal=$('dialog'),movie=$('video'),langs=document.querySelectorAll('nav button');
 const fields=['.label','h1 span:first-child','h1 span:nth-child(2)','h1 span:last-child','p','#play span','#dismiss'];
@@ -76,6 +81,8 @@ const en=fields.map(f=>$(f).textContent), es=['Próximamente','Encuentra tu voz.
 function render(lang){
 const spanish=lang==='es';
 document.documentElement.lang=lang;
+$('#retry').textContent=spanish?'Volver a intentar':'Try again';
+$('#direct').textContent=spanish?'Abrir el video directamente ↗':'Open video directly ↗';
 fields.forEach((f,i)=>$(f).textContent=(spanish?es:en)[i]);
 document.title='Build Your Voice · '+$('.label').textContent;
 langs.forEach(b=>b.setAttribute('aria-pressed',b.lang===lang));
@@ -86,8 +93,65 @@ langs.forEach(b=>b.onclick=()=>{render(b.lang);try{localStorage.setItem('byv-lan
 let language=new URLSearchParams(location.search).get('lang');
 try{language ||=localStorage.getItem('byv-language')}catch{}
 render((language||navigator.language).startsWith('es')?'es':'en');
-$('#play').onclick=()=>{modal.showModal();movie.play().catch(()=>{})};
+const stream=movie.src, retry=$('#retry'), notice=$('#status');
+let localURL, controller, attempt=0;
+function message(en,es,again=true){
+  notice.textContent=document.documentElement.lang==='es'?es:en;
+  retry.hidden=!again;
+}
+function failed(){
+  message('Video unavailable. Try the direct link.','No se pudo reproducir el video. Prueba el enlace directo.');
+}
+function start(){
+  const id=++attempt;
+  movie.play().catch(err=>{
+    if(!modal.open || id!==attempt || err.name==='AbortError')return;
+    if(movie.error)recover();
+    else message('Tap Play to start.','Pulsa Reproducir para empezar.');
+  });
+}
+async function recover(){
+  if(!modal.open || controller)return;
+  if(localURL)return failed();
+  ++attempt;
+  const request=controller=new AbortController();
+  message('Loading a full copy…','Cargando el video completo…',false);
+  try{
+    const res=await fetch($('#direct').href,{signal:request.signal,cache:'no-store'});
+    if(res.status!==200)throw Error();
+    const data=await res.blob();
+    if(request.signal.aborted || !modal.open)return;
+    localURL=URL.createObjectURL(data.slice(0,data.size,'video/mp4'));
+    movie.src=localURL;
+    movie.load();
+    start();
+  }catch(e){if(!request.signal.aborted)failed()}
+  finally{if(controller===request)controller=null}
+}
+movie.onerror=recover;
+movie.onplaying=()=>message('','',false);
+$('#play').onclick=()=>{
+  modal.showModal();
+  if(movie.error)recover();
+  else start();
+};
+retry.onclick=()=>{
+  message('','',false);
+  if(movie.error)movie.load();
+  start();
+};
 $('#dismiss').onclick=()=>modal.close();
 modal.onclick=e=>{if(e.target===modal)modal.close()};
-modal.onclose=()=>{movie.pause();movie.currentTime=0};
+modal.onclose=()=>{
+  ++attempt;
+  controller?.abort();
+  controller=null;
+  movie.pause();
+  if(localURL || movie.error){
+    movie.src=stream;
+    if(localURL)URL.revokeObjectURL(localURL);
+    localURL=null;
+  }else if(movie.readyState)movie.currentTime=0;
+  message('','',false);
+};
 </script></body></html>
