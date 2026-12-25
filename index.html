@@ -69,13 +69,13 @@ footer{font-size:13px;min-height:54px}
 <button id="play" aria-haspopup="dialog"><span>Watch the trailer</span><small>2:13</small></button></section></main>
 <footer><strong>BuildYourVoice.org</strong><b>Build your voice.</b></footer>
 <dialog aria-labelledby="title"><div><strong id="title">Build Your Voice</strong><button id="dismiss">Close ×</button></div>
-<video controls playsinline preload="metadata" aria-labelledby="title">
+<video controls playsinline preload="none" aria-labelledby="title">
 <track kind="subtitles" srclang="en" label="English" src="trailer.en.vtt">
 <track kind="subtitles" srclang="es" label="Español" src="trailer.es.vtt">
 </video>
 <div id="help"><span id="status" role="status"></span><button hidden id="retry">Try again</button><a id="direct" href="voice-mobile-v8.mp4" target="_blank" rel="noopener">Open video directly ↗︎</a></div></dialog>
 <script>
-const $=s=>document.querySelector(s), modal=$('dialog'),movie=$('video'),langs=document.querySelectorAll('nav button');
+const $=s=>document.querySelector(s), modal=$('dialog'),langs=document.querySelectorAll('nav button');
 const fields=['.label','h1 span:first-child','h1 span:nth-child(2)','h1 span:last-child','p','#play span','#dismiss'];
 const en=fields.map(f=>$(f).textContent), es=['Próximamente','Encuentra tu voz.','Gana confianza en ti.','Cambia tu mundo.','Un curso bilingüe para estudiantes de preparatoria que quieren aprender a hablar en público.','Mira el tráiler','Cerrar ×'];
 function render(lang){
@@ -93,83 +93,103 @@ langs.forEach(b=>b.onclick=()=>{render(b.lang);try{localStorage.setItem('byv-lan
 let language=new URLSearchParams(location.search).get('lang');
 try{language ||=localStorage.getItem('byv-language')}catch{}
 render((language||navigator.language).startsWith('es')?'es':'en');
+const template=$('video').cloneNode(true);
+let movie=$('video');
 const mobile=$('#direct').href;
 const smallScreen=matchMedia('(max-width: 900px), (pointer: coarse)').matches || /iPhone|iPad|iPod/.test(navigator.userAgent);
-const stream=smallScreen?mobile:new URL('trailer.mp4',location.href).href;
-movie.src=stream;
+const params=new URLSearchParams(location.search);
+const nativeHls=movie.canPlayType('application/vnd.apple.mpegurl');
+const first=params.get('player')==='copy'?'copy':nativeHls && (smallScreen || params.get('player')==='hls')?'hls':smallScreen?'mobile':'hd';
+const sources={hls:'stream8/play.m3u8',mobile,hd:'trailer.mp4'};
 const retry=$('#retry'), notice=$('#status');
-let localURL, controller, attempt=0, alternate=false;
-function message(en,es,again=true){
+let localURL, controller, timer, mode, errors=[];
+function message(en,es,again=false){
   notice.textContent=document.documentElement.lang==='es'?es:en;
   retry.hidden=!again;
 }
-function failed(){
-  message('Video unavailable. Try the direct link.','No se pudo reproducir el video. Prueba el enlace directo.');
+function reset(){
+  clearTimeout(timer);
+  controller?.abort();
+  controller=null;
+  const old=movie;
+  movie=template.cloneNode(true);
+  old.replaceWith(movie);
+  old.pause();
+  old.removeAttribute('src');
+  old.load();
+  if(localURL)URL.revokeObjectURL(localURL);
+  localURL=null;
 }
-function start(){
-  const id=++attempt;
-  movie.play().catch(err=>{
-    if(!modal.open || id!==attempt || err.name==='AbortError')return;
-    if(movie.error)recover();
-    else message('Tap Play to start.','Pulsa Reproducir para empezar.');
+function fail(v,code){
+  if(v!==movie || !modal.open || mode==='failed')return;
+  clearTimeout(timer);
+  errors.push(mode+'-'+code);
+  if(mode!=='copy')return launch('copy');
+  mode='failed';
+  controller?.abort();
+  const detail=' ('+errors.join(', ')+')';
+  message('Playback failed.'+detail,'Error de reproducción.'+detail,true);
+}
+function play(v){
+  clearTimeout(timer);
+  timer=setTimeout(()=>fail(v,'timeout'),16000);
+  v.play().catch(e=>{
+    if(v!==movie || !modal.open || mode==='failed')return;
+    if(e.name==='NotAllowedError'){
+      clearTimeout(timer);
+      message('Tap the video to play.','Toca el video para reproducirlo.',true);
+      retry.textContent=document.documentElement.lang==='es'?'Reproducir':'Play';
+    }else fail(v,v.error?.code||e.name);
   });
 }
-async function recover(){
-  if(!modal.open || controller)return;
-  if(localURL)return failed();
-  ++attempt;
-  if(!alternate){
-    alternate=true;
-    movie.src=smallScreen?'trailer.mp4':mobile;
-    movie.load();
-    start();
+async function launch(kind){
+  reset();
+  mode=kind;
+  retry.textContent=document.documentElement.lang==='es'?'Volver a intentar':'Try again';
+  const v=movie;
+  v.onerror=()=>fail(v,v.error?.code||'media');
+  v.onplaying=()=>{
+    if(movie!==v)return;
+    clearTimeout(timer);
+    message('','');
+  };
+  message('Loading trailer…','Cargando el tráiler…');
+  if(kind!=='copy'){
+    v.src=sources[kind];
+    play(v);
     return;
   }
   const request=controller=new AbortController();
-  message('Loading a full copy…','Cargando el video completo…',false);
-  try{
-    const res=await fetch($('#direct').href,{signal:request.signal,cache:'no-store'});
-    if(res.status!==200)throw Error();
-    const data=await res.blob();
-    if(request.signal.aborted || !modal.open)return;
-    localURL=URL.createObjectURL(data.slice(0,data.size,'video/mp4'));
-    movie.src=localURL;
-    movie.load();
-    start();
-  }catch(e){if(!request.signal.aborted)failed()}
-  finally{if(controller===request)controller=null}
-}
-movie.onerror=recover;
-movie.onplaying=()=>message('','',false);
-$('#play').onclick=()=>{
-  modal.showModal();
-  if(movie.error)recover();
-  else start();
-};
-retry.onclick=()=>{
-  message('','',false);
-  if(movie.error){
-    alternate=false;
-    movie.src=stream;
-    if(localURL)URL.revokeObjectURL(localURL);
-    localURL=null;
-    movie.load();
+  const parts=[];
+  let next=0,done=0;
+  timer=setTimeout(()=>fail(v,'download'),60000);
+  async function worker(){
+    while(next<12){
+      const i=next++;
+      const res=await fetch('stream8/copy'+String(i).padStart(2,'0')+'.bin',{signal:request.signal});
+      if(!res.ok)throw Error('HTTP'+res.status);
+      const part=await res.arrayBuffer();
+      if(part.byteLength!==(i===11?661909:700000))throw Error('size'+i);
+      if(request.signal.aborted)return;
+      parts[i]=part;
+      const pct=Math.round(++done*100/12)+'%';
+      message('Loading backup video… '+pct,'Cargando video de respaldo… '+pct);
+    }
   }
-  start();
+  try{
+    await Promise.all([worker(),worker(),worker()]);
+    if(request.signal.aborted || movie!==v)return;
+    localURL=URL.createObjectURL(new Blob(parts,{type:'video/mp4'}));
+    v.src=localURL;
+    play(v);
+  }catch(e){if(!request.signal.aborted)fail(v,e.message==='Failed to fetch'?'network':e.message.slice(0,24))}
+}
+$('#play').onclick=()=>{modal.showModal();errors=[];launch(first)};
+retry.onclick=()=>{
+  if(mode==='failed'){errors=[];launch(first)}
+  else play(movie);
 };
 $('#dismiss').onclick=()=>modal.close();
 modal.onclick=e=>{if(e.target===modal)modal.close()};
-modal.onclose=()=>{
-  ++attempt;
-  controller?.abort();
-  controller=null;
-  movie.pause();
-  if(alternate || localURL || movie.error){
-    alternate=false;
-    movie.src=stream;
-    if(localURL)URL.revokeObjectURL(localURL);
-    localURL=null;
-  }else if(movie.readyState)movie.currentTime=0;
-  message('','',false);
-};
+modal.onclose=()=>{reset();message('','')};
 </script></body></html>
