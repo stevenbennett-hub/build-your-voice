@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#0b0819">
-<meta name="description" content="Build Your Voice — a bilingual public speaking course for high school students. Coming soon.">
-<title>Build Your Voice · Coming soon</title>
+<meta name="description" content="Build Your Voice — a bilingual public speaking course for high school students. Start with Lesson 1.1.">
+<title>Build Your Voice · Module 1</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#0a0716;color:#fff;font-family:Inter,"Helvetica Neue",Arial,sans-serif;min-height:100svh;display:flex;flex-direction:column;position:relative;isolation:isolate;overflow-x:hidden}
@@ -58,14 +58,19 @@ footer{font-size:13px;min-height:54px}
 #help a{color:#e5caff;padding:10px 0}
 #retry{font-weight:700}
 #retry[hidden],#status:empty{display:none}
+#lesson{display:flex;align-items:center;justify-content:center;width:fit-content;color:white;text-decoration:none;background:linear-gradient(113deg,#7334ec,#8924d9);border-radius:.65em;font-size:clamp(17px,1.55vw,28px);padding:.9em 1.1em;font-weight:700;margin-bottom:12px}
+#lesson:hover{filter:brightness(1.14)}
+#play{background:#160d2cdb;border:1px solid #b99aec;font-size:clamp(15px,1.2vw,22px)}
+@media(max-width:780px),(max-aspect-ratio:11/10){#lesson{margin-inline:auto}}
 </style>
 </head>
 <body>
 <header><div class="brand"><svg viewBox="0 0 48 48" fill="none" stroke="#ae5aff" stroke-width="5.5" stroke-linecap="round" aria-hidden="true"><path d="M5 20v8m9-16v24m10-31v38m10-29v20m9-15v10"/></svg>Build Your Voice</div>
 <nav aria-label="Language / Idioma"><button lang="en">English</button><span aria-hidden="true">/</span><button lang="es">Español</button></nav></header>
 <main><img class="scene" src="stage.png" width="1672" height="941" alt="" fetchpriority="high">
-<section class="copy"><div class="label">Coming soon</div><h1><span>Find your voice.</span><span>Build your confidence.</span><span>Change your world.</span></h1>
+<section class="copy"><div class="label">Module 1</div><h1><span>Find your voice.</span><span>Build your confidence.</span><span>Change your world.</span></h1>
 <p>A bilingual public speaking course for high school students.</p>
+<a id="lesson" href="module-1/1-1-finding-your-voice.html">1.1 · Finding Your Voice →</a>
 <button id="play" aria-haspopup="dialog"><span>Watch the trailer</span><small>2:13</small></button></section></main>
 <footer><strong>BuildYourVoice.org</strong><b>Build your voice.</b></footer>
 <dialog aria-labelledby="title"><div><strong id="title">Build Your Voice</strong><button id="dismiss">Close ×</button></div>
@@ -77,10 +82,12 @@ footer{font-size:13px;min-height:54px}
 <script>
 const $=s=>document.querySelector(s), modal=$('dialog'),langs=document.querySelectorAll('nav button');
 const fields=['.label','h1 span:first-child','h1 span:nth-child(2)','h1 span:last-child','p','#play span','#dismiss'];
-const en=fields.map(f=>$(f).textContent), es=['Próximamente','Encuentra tu voz.','Gana confianza en ti.','Cambia tu mundo.','Un curso bilingüe para estudiantes de preparatoria que quieren aprender a hablar en público.','Mira el tráiler','Cerrar ×'];
+const en=fields.map(f=>$(f).textContent), es=['Módulo 1','Encuentra tu voz.','Gana confianza en ti.','Cambia tu mundo.','Un curso bilingüe para estudiantes de preparatoria que quieren aprender a hablar en público.','Mira el tráiler','Cerrar ×'];
 function render(lang){
 const spanish=lang==='es';
 document.documentElement.lang=lang;
+$('#lesson').textContent=spanish?'1.1 · Encuentra tu voz →':'1.1 · Finding Your Voice →';
+$('#lesson').search='?lang='+lang;
 $('#retry').textContent=spanish?'Volver a intentar':'Try again';
 $('#direct').textContent=spanish?'Abrir el video directamente ↗︎':'Open video directly ↗︎';
 fields.forEach((f,i)=>$(f).textContent=(spanish?es:en)[i]);
