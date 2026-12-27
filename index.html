@@ -69,6 +69,22 @@ video{display:block;width:100%;aspect-ratio:16/9;max-height:66svh;background:bla
 .spiral h2{font-size:clamp(24px,3.5vw,44px)}
 @media(min-width:901px){.cards{align-items:stretch}.cards:has(details[open]){align-items:start}summary{align-items:start}summary svg{margin-top:4px}}
 @media(max-width:600px){.braid{margin:0 0 16px}.cards{margin-bottom:22px}}
+.deck{margin:18px 0;border:1px solid var(--line);border-radius:16px;background:var(--base);overflow:hidden;min-width:0}
+.deck .keys{display:grid;grid-template-columns:repeat(var(--count),1fr);gap:4px;padding:8px}
+.deck button{padding:0;min-width:0;border-radius:9px;color:var(--tone);font-size:18px;font-weight:800;min-height:44px}
+.deck button:focus-visible{outline-offset:-3px;outline-color:var(--ink)}
+.deck button:hover{background:var(--panel);text-decoration:none}
+.deck button[aria-current=true]{color:var(--base);background:var(--tone)}
+.deck .skills{display:grid;margin:0;touch-action:pan-y pinch-zoom}
+.deck .skills li{grid-area:1/1;display:block;text-align:center;margin:0;padding:12px 14px;align-self:center;overflow-wrap:anywhere}
+.deck li[aria-hidden=true]{visibility:hidden}
+.deck .skills b{display:none}
+.deck .skills strong{display:block;font-size:21px;color:var(--tone);line-height:1.2}
+.deck .skills span{margin-top:9px;color:var(--ink)}
+.deck .steps{display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding:5px 10px;color:var(--soft);font-weight:600;font-size:14px}
+.steps button{width:46px;font-size:24px}
+@media(prefers-reduced-motion:no-preference){.deck li[aria-hidden=false]{animation:arrive .23s ease-out}@keyframes arrive{from{opacity:0;transform:translateY(6px)}}}
+@media print{.deck .skills li{grid-area:auto;visibility:visible}.deck .keys,.deck .steps{display:none}}
 </style></head><body>
 <header><div class="wrap"><div class="brand"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 104" aria-hidden="true"><path fill="var(--blue,#3187ff)" d="M0 3 22 16 49 71 39 89Z"/><path fill="#ffb400" d="M100 3 78 16 51 71 56 89Z"/><circle cx="50" cy="15" r="7.6" fill="#ffb400"/><path fill="var(--purple,#9836ef)" d="M11 0 42 23Q50 31 58 23L89 0Q62 31 58 52L50 68 42 52Q38 31 11 0M50 74 55 90 50 104 45 90Z"/><path fill="var(--blue,#3187ff)" d="m44 85 5 17-8-12Z"/></svg>Build Your Voice</div><nav aria-label="Language / Idioma"><button lang="en" aria-label="English">EN</button><button lang="es" aria-label="Español">ES</button><button id="theme"></button></nav></div></header>
 <main><div class="bar"><h1 data-es="Aprendizaje de hoy">Today’s Learning</h1><button id="play" aria-haspopup="dialog">▷ <span data-es="Ver el tráiler">Watch the trailer</span> <small>2:13</small></button></div>
@@ -209,4 +225,50 @@ retry.onclick=()=>{
 $('#dismiss').onclick=()=>modal.close();
 modal.onclick=e=>{if(e.target===modal)modal.close()};
 modal.onclose=()=>{reset();message('','')};
+
+// Keep the original lists readable without JavaScript.
+const refreshDecks=[];
+document.querySelectorAll('ol.skills').forEach((list,n)=>{
+ const items=Array.from(list.children), count=items.length;
+ let current=0,start=null;
+ const deck=document.createElement('div');
+ deck.className='deck';deck.setAttribute('role','group');
+ deck.style.setProperty('--count',count);
+ list.before(deck);
+ deck.innerHTML='<div class="keys"></div><div class="steps"><button type="button">←</button><span></span><button type="button">→</button></div>';
+ const keys=deck.firstElementChild,steps=deck.lastElementChild;
+ steps.before(list);
+ list.setAttribute('aria-live','polite');list.setAttribute('aria-atomic','true');
+ const tabs=items.map((item,i)=>{
+  const btn=document.createElement('button');btn.type='button';
+  btn.textContent=item.firstElementChild.textContent;
+  btn.onclick=()=>show(i);keys.append(btn);return btn;
+ });
+ function show(index){
+  current=(index+count)%count;
+  const es=root.lang==='es';
+  deck.setAttribute('aria-label',n===0?'IMPACT':n===1?'PVLEGS':es?'Confianza':'Confidence');
+  steps.firstElementChild.setAttribute('aria-label',es?'Anterior':'Previous');
+  steps.lastElementChild.setAttribute('aria-label',es?'Siguiente':'Next');
+  steps.querySelector('span').textContent=(current+1)+(es?' de ':' of ')+count;
+  items.forEach((item,i)=>{
+   item.setAttribute('aria-hidden',String(i!==current));
+   tabs[i].setAttribute('aria-current',String(i===current));
+   tabs[i].setAttribute('aria-label',tabs[i].textContent+' · '+item.querySelector('strong').textContent);
+  });
+ }
+ steps.firstElementChild.onclick=()=>show(current-1);
+ steps.lastElementChild.onclick=()=>show(current+1);
+ deck.onkeydown=e=>{
+  if(e.altKey||e.ctrlKey||e.metaKey)return;
+  const dest={ArrowLeft:current-1,ArrowRight:current+1,Home:0,End:count-1}[e.key];
+  if(typeof dest!=='number')return;
+  e.preventDefault();show(dest);if(keys.contains(e.target))tabs[current].focus();
+ };
+ list.onpointerdown=e=>{if(e.pointerType==='touch')start=[e.clientX,e.clientY]};
+ list.onpointercancel=()=>start=null;
+ list.onpointerup=e=>{if(!start)return;const dx=e.clientX-start[0],dy=e.clientY-start[1];start=null;if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)*1.5)show(current+(dx<0?1:-1))};
+ refreshDecks.push(()=>show(current));show(0);
+});
+langs.forEach(b=>b.addEventListener('click',()=>refreshDecks.forEach(refresh=>refresh())));
 </script></body></html>
