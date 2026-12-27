@@ -228,7 +228,7 @@ footer{display:block}.need{font-weight:600;color:var(--brown);margin-bottom:12px
     const LONG = 5; // shorter runs of shared words are ordinary language
     function fromCards(value, starters, deep = true, asks = false) {
       const w = tokens(value); if (!w.length || !all) return false;
-      if (/\bM\d+L\d+(V\d+)? \d\/\d F\d/.test(value)) return true; // a completion code is not an answer
+      if (/\bM\s?\d{1,2}\s?L\s?\d{1,2}(?!\d)/i.test(value) || /\b[A-HJKMNP-TV-Z2-9]{4}\s+#\s?[A-HJKMNP-TV-Z2-9]{4}\b/.test(value)) return true; // a completion code is not an answer
       const n = w.length, first = Math.max(0, ...starters.map(p => startsWith(w, p[0]) ? p[0].length : 0));
       // 1. The whole answer is card text laid end to end: “Purpose · To explain…”
       const run = w.map((_, i) => { let j = i + LONG; if (j > n || !all.includes(' ' + w.slice(i, j).join(' ') + ' ')) return 0; while (j < n && all.includes(' ' + w.slice(i, j + 1).join(' ') + ' ')) j++; return j; });
@@ -444,14 +444,42 @@ for(const [card,step,of] of [['Card','Step','of'],['Tarjeta','Paso','de']]){
  }
  }
 }
+/* Site, dialog and turn-in text. An answer is refused only when it is made of nothing but these lines; sharing words with them is fine. */
+const UI=new Set(),uiPart=x=>x.split(/[.!?…؟。！？\n:·“”«»→←]+/u).map(bare).filter(Boolean);
+/* Joining words and the given words of a sentence starter never make an answer copied. */
+const JOINS=new Set(['ok','okay','um','uh','eh','y','and','d','a']);for(const k of KEYS)for(const pair of st(k))for(const raw of pair)raw.split(/_{2,}/).forEach(y=>{const b=bare(y);if(b)JOINS.add(b).add(b.replace(/ /g,''))});
+for(const x of ['Build Your Voice','Optional','Opcional','Tell why','P · Poise: settle, then begin','I’m speaking: answer your partner’s question, then check it off.','Meet someone new. I’m speaking: answer your partner’s question, then check it off.','Me toca hablar: responde la pregunta de tu pareja y márcalo.','Conoce a alguien nuevo. Me toca hablar: responde la pregunta de tu pareja y márcalo.','I’m Imani. I like helping at my aunt’s bakery. On Sundays I draw tiny flowers on the cupcakes.','Soy Imani. Me gusta ayudar en la panadería de mi tía. Los domingos dibujo florecitas en los panquecitos.','Maya','Mateo','Imani','Jordan','Name Mateo','Nombre Mateo','Point Playing guitar','Idea Tocar la guitarra','Question 1','Question 2','Question 3','Pregunta 1','Pregunta 2','Pregunta 3','Question 1, answered','Question 2, answered','Question 3, answered','Pregunta 1, respondida','Pregunta 2, respondida','Pregunta 3, respondida','Light','Claro','Dark','Oscuro','Back','Atrás','Complete','Completa','Your work','Tu trabajo','Start over','Volver a empezar','Erase your work and start over?','¿Borrar tu trabajo y empezar de nuevo?','Yes, erase it','Sí, borrar','Keep my work','Conservar mi trabajo','Copied. Paste and submit in Canvas.','Copiado. Pega y entrega en Canvas.','Draft copied.','Borrador copiado.','Copy for Canvas','Copiar para Canvas','Download .txt','Descargar .txt','Turn in your work','Entrega tu trabajo','Completion code','Código de finalización','Copy your work below. Your code is included.','Copia tu trabajo con el botón de abajo. Incluye tu código.','Go back to assignment 1.1 in Canvas. Paste into Text Entry.','Vuelve a la tarea 1.1 en Canvas. Pega tu trabajo en Entrada de texto.','Select Submit Assignment in Canvas. Check for confirmation.','Selecciona Entregar tarea en Canvas. Busca la confirmación.','The code checks this copy of your work. If you edit an answer or change languages, copy your work again. Use Download to keep a backup.','El código verifica esta copia de tu trabajo. Si cambias una respuesta o de idioma, vuelve a copiar tu trabajo. Usa Descargar para guardar una copia.','You’re ready to plan your own introduction.','Ya puedes preparar tu propia presentación.','answer your partner’s question, then check it off.','responde la pregunta de tu pareja y márcalo.','decide whether your detail shows your point.','decide si tu detalle muestra tu idea.'])[bare(x),...uiPart(x)].forEach(y=>UI.add(y));
+const uiOnly=(v,x)=>{const y=x.replace(/^(maya|mateo|imani|jordan) /,''),p=uiPart(v);return UI.has(x)||y!==x&&(UI.has(y)||WHOLE.has(y))||p.some(z=>UI.has(z))&&p.every(z=>UI.has(z)||WHOLE.has(z))};
+/* Copied-only answers: card counters, titles and other page text joined together, with nothing added.
+   Counters are set aside only for this comparison. One word of the student's own is enough to leave the answer alone. */
+const PART=new Map(),PHRASE=new Set(),flat=x=>x.replace(/\d+/g,'#'),gl=x=>x.replace(/ /g,''),OWNWORD=new Set(['light','claro','dark','oscuro','back','atras']);let partAt=0,partIm=0,PMAX=1;
+/* 1 counter, 2 title or label, 4 other page text, 0 joins anything */
+const part=(x,c)=>{const b=flat(bare(x));if(!b||/^[# ]+$/.test(b))return;for(const y of [b,gl(b)]){const o=PART.get(y);if(o==null||o===4&&c!==4||c===1)PART.set(y,c);PMAX=Math.max(PMAX,y.length);if(b.includes(' '))PHRASE.add(y)}};
+const cutUp=(x,c)=>{for(const y of [String(x).replace(/<[^>]+>/g,''),...String(x).split(/<[^>]+>/)]){part(y,c);y.split(/[.!?…؟。！？\n]+/u).forEach(z=>part(z,c));uiPart(y).forEach(z=>part(z,c))}};
+for(const [c,a,o] of [['Card','Step','of'],['Tarjeta','Paso','de']]){for(const p of ['','1.1 ']){part(`${p}${c} 1 / 9`,1);part(`${p}${c} 1 / 9 ${a} 1 ${o} 2`,1);part(`${p}${c} 1 / 9 3 min`,1)}part(`${a} 1 ${o} 2`,2);part(`${c} 1`,2)}part('3 min',2);
+T.flat().forEach(x=>cutUp(x,2));UI.forEach(x=>part(x,2));for(const x of ['Read aloud','Leer en voz alta','Stop','Detener','Español','English','Continue','Continuar','Skip for now','Saltar por ahora','Let’s get started','Empecemos','Lesson overview','Inicio de la lección','Module 1 · Speech','Módulo 1 · Oratoria','Saved on this device','Guardado aquí','Learn','Aprender','Speak','Hablar','Listen','Escuchar','Essential question','Pregunta esencial','Meet Mateo','Conoce a Mateo','Name','Point','Detail','Question','Nombre','Idea','Detalle','Pregunta','Today','Next','Hoy','Después','Partly','En parte','Yes','Sí'])part(x,2);
+for(const x of ['Playing guitar','Tocar la guitarra','Welcome to Public Speaking','Managing Public Speaking Anxiety','What Is Communication Apprehension?','Flip card','Voltear tarjeta','Turn back','Volver'])part(x,4);
+/* Neighbouring buttons and tags, as a browser copies them */
+const GROUP=new Set([['It is','It isn’t'],['Sí es','No es'],['Yes','Partly','Not yet'],['Sí','En parte','Todavía no'],['Today','One partner'],['Next','A small group'],['Speech day','The class'],['Hoy','Una pareja'],['Después','Un grupo pequeño'],['Día del discurso','La clase'],['Name','Mateo'],['Nombre','Mateo'],['Point','Playing guitar'],['Idea','Tocar la guitarra'],['Back','Continue'],['Back','Skip for now'],['Back','Let’s get started'],['Atrás','Continuar'],['Atrás','Saltar por ahora'],['Atrás','Empecemos'],['1','2','3','Question 1 of 3'],['1','2','3','Pregunta 1 de 3']].map(x=>flat(gl(bare(x.join(' '))))));
+const joined=(v,heard)=>{const w=flat(bare(v));if(!w)return false;if(GROUP.has(flat(gl(bare(v)))))return true;for(const x of [...[...SEEN].slice(partAt),...[...IM].slice(partIm)])cutUp(x,4);partAt=SEEN.size;partIm=IM.size;
+/* “Learn. Speak. Listen.” is the page; “hablar español” is a real answer, so one-word labels count only when listed. */
+const list=v.split(/[.!?\n:·|→←;]+/u).map(x=>flat(bare(x))).filter(Boolean);if(!heard&&list.length>1&&list.every(x=>PART.has(x)&&PART.get(x)!==4))return true;
+/* state: 1 counter seen, 2 one piece, 4 two pieces, 8 a line of three or more words, 16 text that is not a title or label, 32 a label of two or more words */
+const run=(g,sp)=>{const n=g.length,at=Array(n+1);at[0]=new Set([0]);for(let i=0;i<n;i++)if(at[i])for(let j=i+1;j<=Math.min(n,i+PMAX);j++){if(sp&&j<n&&g[j]!==' ')continue;const p=g.slice(i,j),c=/^#+$/.test(p)||JOINS.has(p)?0:PART.get(p);if(c==null)continue;const k=sp&&j<n?j+1:j,to=at[k]=at[k]||new Set(),long=sp?p.split(' ').length>2:p.length>9;
+for(const s of at[i])to.add(c?s|(s&2?4:2)|(c===1?1:0)|(c===4?16:0)|(long?8:0)|(PHRASE.has(p)?32:0):s)}return [...(at[n]||[])].some(s=>s&1||s&4&&(s&8||s&32&&!(s&16)))};
+return run(w,true)||run(gl(w),false)};
 const bad=reason=>({ok:false,reason});
 const good=k=>{learn();const b=base(k),v=S.tx[k]||'',x=bare(v),heard=b==='point'||b==='detail',B=heard&&k[0]==='s'?HEARD:ALL;
 if(headings.has(normStem(v)) || (R.includes(b) && ['Playing guitar','Tocar la guitarra'].some(line=>normStem(line)===normStem(v))))return bad('copied');
 if(stems.has(normStem(v))||/_{2,}/.test(v))return bad('unfinished');
 if(k==='plan')return SLWriting.check(v,{kind:'label'});
-if(x&&WHOLE.has(x))return bad('copied');
+/* “light” or “claro” can be what a partner said. */
+if(x&&!(heard&&OWNWORD.has(x)&&!/[☀◐←→]/.test(v))&&(WHOLE.has(x)||uiOnly(v,x)||joined(v,heard)||R.includes(b)&&/ /.test(x)&&x.split(' ').every(y=>PART.get(y)===2)))return bad('copied');
 if(heard&&k[0]==='s'){const p=v.split(/[.?!]/).map(bare).filter(Boolean);const lead=y=>{let w=y.split(' ');for(;w.length;w=w.slice(1)){if(IMSAY.has(w.join(' ')))return true;if(!WHOLE.has(w[0]))return false}return false};if(p.length&&p.every(lead))return bad('copied')}
-const c=B.check(k,v,{kind:b==='asked'?'question':heard?'label':'response'});if(!c.ok)return c;
+let c=B.check(k,v,{kind:b==='asked'?'question':heard?'label':'response'});
+/* “Learn English” and “hablar español” use the names of buttons, but they can be what a partner said. */
+if(!c.ok&&c.reason==='copied'&&heard&&/^(learn|speak|listen|aprender|hablar|escuchar) (english|espanol)$/.test(x))c=SLWriting.check(v,{kind:'label'});
+if(!c.ok)return c;
 const w=x.split(' ');if(w.length>1&&new Set(w).size===1)return bad('filler');
 if(k!=='plan'){const mine=[...['point','detail','asked',...R].map(y=>k[0]+'-'+y)];if(mine.slice(0,mine.indexOf(k)).some(y=>x&&bare(S.tx[y]||'')===x))return bad('duplicate')}
 return c};
@@ -569,7 +597,7 @@ const can='speechSynthesis' in window&&'SpeechSynthesisUtterance' in window;let 
 function hush(){run++;if(can)speechSynthesis.cancel();if(talking){talking=false;head()}}
 const INL=/^(A|B|EM|I|SPAN|SMALL|STRONG)$/;
 /* Everything on screen, once, in order. Students' boxes, closed sections and decoration are left out. */
-function spoken(el,a=[]){let b='';const put=()=>{const x=b.replace(/[✓↻○…·→←☺☀◐]+/g,' ').replace(/\s+/g,' ').trim();if(/[\p{L}\p{N}]/u.test(x))a.push(x);b=''};for(const n of el.childNodes){if(n.nodeType===3){b+=n.data;continue}if(n.nodeType!==1||n.matches('textarea,input,script,style,svg,[aria-hidden=true],[hidden]')||!n.getClientRects().length)continue;if(n.tagName==='IMG'){if(n.alt){put();a.push(n.alt)}continue}if(INL.test(n.tagName)&&getComputedStyle(n).display==='inline')b+=n.textContent;else{put();spoken(n,a)}}put();return a}
+function spoken(el,a=[]){let b='';const put=()=>{const x=b.replace(/[✓↻○…·→←☺☀◐]+/g,' ').replace(/\s+/g,' ').trim();if(/[\p{L}\p{N}]/u.test(x))a.push(x);b=''};for(const n of el.childNodes){if(n.nodeType===3){b+=n.data;continue}if(n.nodeType!==1||n.matches('[data-own],code,textarea,input,script,style,svg,[aria-hidden=true],[hidden]')||!n.getClientRects().length)continue;if(n.tagName==='IMG'){if(n.alt){put();a.push(n.alt)}continue}if(INL.test(n.tagName)&&getComputedStyle(n).display==='inline')b+=n.textContent;else{put();spoken(n,a)}}put();return a}
 function read(list){hush();const id=run,a=list||spoken($('#app')),v=speechSynthesis.getVoices().find(x=>x.lang.startsWith(S.es?'es':'en'));if(!a.length)return;talking=true;head();a.forEach((x,i)=>{const u=new SpeechSynthesisUtterance(x);u.lang=S.es?'es-US':'en-US';u.rate=.92;if(v)u.voice=v;if(i===a.length-1)u.onend=()=>id===run&&hush();u.onerror=()=>id===run&&hush();speechSynthesis.speak(u)})}
 addEventListener('pagehide',hush);
 const dark=()=>root.dataset.theme?root.dataset.theme==='dark':matchMedia('(prefers-color-scheme:dark)').matches;
