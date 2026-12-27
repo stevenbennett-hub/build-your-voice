@@ -6,95 +6,94 @@
 <meta name="theme-color" content="#0b0819">
 <meta name="description" content="Build Your Voice — a bilingual public speaking course for high school students. Start with Lesson 1.1.">
 <title>Build Your Voice · Module 1</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%20104%22%20aria-hidden%3D%22true%22%3E%3Cpath%20fill%3D%22var(--blue%2C%233187ff)%22%20d%3D%22M0%203%2022%2016%2049%2071%2039%2089Z%22%2F%3E%3Cpath%20fill%3D%22%23ffb400%22%20d%3D%22M100%203%2078%2016%2051%2071%2056%2089Z%22%2F%3E%3Ccircle%20cx%3D%2250%22%20cy%3D%2215%22%20r%3D%227.6%22%20fill%3D%22%23ffb400%22%2F%3E%3Cpath%20fill%3D%22var(--purple%2C%239836ef)%22%20d%3D%22M11%200%2042%2023Q50%2031%2058%2023L89%200Q62%2031%2058%2052L50%2068%2042%2052Q38%2031%2011%200M50%2074%2055%2090%2050%20104%2045%2090Z%22%2F%3E%3Cpath%20fill%3D%22var(--blue%2C%233187ff)%22%20d%3D%22m44%2085%205%2017-8-12Z%22%2F%3E%3C%2Fsvg%3E">
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#0a0716;color:#fff;font-family:Inter,"Helvetica Neue",Arial,sans-serif;min-height:100svh;display:flex;flex-direction:column;position:relative;isolation:isolate;overflow-x:hidden}
-body:before{content:"";position:absolute;inset:0;z-index:-2;background:linear-gradient(90deg,#090616 12%,transparent 72%),linear-gradient(0deg,#090616 3%,transparent 50%,#09061688),url(stage.png) center top/cover;filter:blur(22px);clip-path:inset(0)}
-header,footer,nav,button,.brand,.label{display:flex;align-items:center}
-header,footer{justify-content:space-between;margin:0 4vw}
-header{padding:clamp(22px,3vw,48px) 0}
-.brand{font-size:clamp(20px,2.35vw,44px);font-weight:800;letter-spacing:-.05em;gap:.4em}
-svg{width:1.35em;height:1.35em}
-button{background:none;border:0;color:inherit;font:inherit;cursor:pointer;min-height:44px}
-button:focus-visible{outline:3px solid #fff;outline-offset:4px}
-nav{font-weight:600;gap:.6em;font-size:clamp(15px,1.3vw,24px)}
-nav button{border-bottom:3px solid transparent;padding:0 2px}
-nav button[aria-pressed=true]{border-color:#c989ff}
-nav button:hover{color:#e6bcff}
-main{flex:1;display:flex;align-items:center;padding:3vw 4vw 6vw}
-.scene{position:absolute;z-index:-1;width:70%;right:0;bottom:9%;height:87%;object-fit:cover;object-position:center;mask-image:linear-gradient(to right,transparent,#000 16%),linear-gradient(transparent,#000 23%,#000 90%,transparent);mask-composite:intersect}
-.copy{width:34vw;text-shadow:0 2px 15px #10091c}
-.label{letter-spacing:.24em;font-size:clamp(14px,1.45vw,28px);text-transform:uppercase;color:#d5adff;font-weight:700;gap:1em}
-.label:before{content:'';width:.8em;height:.8em;border-radius:100%;background:#c58aff;box-shadow:0 0 18px #ab55ff}
-h1{letter-spacing:-.05em;font-size:4.38vw;line-height:1.05;margin:.38em 0}
-h1 span{display:block}
-h1 span:last-child{color:#d6b3ff}
-p{font-size:clamp(17px,1.6vw,32px);line-height:1.4;max-width:27vw;margin:0 0 1.5em}
-#play{font-weight:700;font-size:clamp(17px,1.55vw,28px);background:linear-gradient(113deg,#7334ec,#8924d9);border-radius:.65em;padding:.83em 1.1em;gap:.65em}
-#play:hover{filter:brightness(1.12)}
-#play:before{content:"";border-left:.74em solid white;border-block:.46em solid transparent}
-small{font-weight:400}
-footer{border-top:1px solid #b88adb99;min-height:74px;padding:1.25em 0;font-size:clamp(14px,1.3vw,24px)}
+:root{color-scheme:dark;--base:#090a19;--panel:#15172d;--line:#393c59;--ink:#fafaff;--soft:#cccee4;--accent:#d39aff;--blue:#489aff;--purple:#ac53ff;--gold:#ffbf32}
+:root.light{color-scheme:light;--base:#f4f3ff;--panel:white;--line:#dfdfef;--ink:#101342;--soft:#474962;--accent:#6920c9;--blue:#155be6;--purple:#8611e7;--gold:#ac6200}
+body{margin:0;background:var(--base);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif}
+header{background:var(--panel);border-bottom:1px solid var(--line)}
+.wrap,main,footer{width:min(92%,1200px);margin:auto}
+.wrap,.brand,nav,.bar,footer,#play{display:flex;align-items:center}
+.wrap,.bar,footer{justify-content:space-between;gap:12px;flex-wrap:wrap}
+.wrap{padding:17px 0}
+.brand{font-weight:850;font-size:clamp(20px,2.4vw,32px);letter-spacing:-.055em;gap:9px}
+.brand svg{width:1.8em}
+button,a,summary{font:inherit;color:inherit;cursor:pointer;font-weight:700}
+button{border:0;background:none;padding:10px 14px;min-height:44px}
+button:hover,a:hover,summary:hover{filter:brightness(1.13);text-decoration:underline}
+:focus-visible{outline:3px solid var(--gold);outline-offset:4px}
+nav{gap:3px}
+nav button{border-radius:12px}
+nav [aria-pressed=true],#lesson{background:#7620df;color:white}
+#theme{font-size:23px;padding:2px;width:44px;border:1px solid var(--line);border-radius:50%;margin-left:10px}
+.bar{margin:32px 0 22px}
+h1,h2{letter-spacing:-.045em;line-height:1.09;margin:0}
+h1{font-size:clamp(30px,4vw,52px)}
+#play{color:var(--accent);gap:9px;padding:6px 0}
+small{font-size:14px;color:var(--soft)}
+.hero{position:relative;isolation:isolate;background:#18104c;border-radius:26px;overflow:hidden;color:white}
+.scene{position:absolute;right:0;width:62%;height:100%;object-fit:cover;object-position:center;z-index:-1;mask-image:linear-gradient(90deg,transparent,#000 42%)}
+.copy{width:54%;padding:clamp(32px,4.2vw,65px)}
+.label{color:#dfbaff;font-size:15px;font-weight:800;letter-spacing:.1em;text-transform:uppercase}
+h2{font-size:clamp(34px,4vw,56px);margin:15px 0}
+p{font-size:clamp(18px,1.6vw,23px);max-width:37ch;margin:0 0 27px}
+#lesson{display:inline-block;padding:15px 26px;border-radius:14px;text-decoration:none;font-size:20px;background:#8019df}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin:24px 0 38px;align-items:start}
+details{border-radius:18px;background:var(--panel);border:1px solid var(--line);padding:22px;--tone:var(--accent)}
+details:nth-child(2){--tone:var(--blue)}details:last-child{--tone:var(--gold)}
+summary{display:grid;grid-template-columns:38px 1fr auto;align-items:center;gap:13px;list-style:none;font-size:21px;letter-spacing:-.02em}
+summary::-webkit-details-marker{display:none}
+summary svg{width:36px;color:var(--tone)}
+summary:after{content:'+';color:var(--tone)}details[open] summary:after{content:'−'}
+summary small{display:block;font-weight:500;font-size:16px;letter-spacing:0}
+details p{font-size:17px;margin:16px 0 0;border-top:1px solid var(--line);padding-top:14px}
+footer{border-top:1px solid var(--line);padding:20px 0;color:var(--soft);font-size:14px}
+@media(max-width:900px){.cards{grid-template-columns:1fr;gap:12px}details{padding:16px}.copy{padding:28px}}
+@media(max-width:700px){.scene{position:static;display:block;width:100%;height:auto;mask-image:linear-gradient(#000 68%,transparent)}.copy{width:100%;padding:0 22px 26px;margin-top:-12px}.bar{margin:18px 0 14px;gap:4px}.wrap{padding:12px 0}.label{font-size:13px}nav button{padding:6px 9px}#theme{margin-left:3px}.hero{border-radius:18px}}
+@media(max-width:400px){.brand{font-size:17px;gap:5px}.wrap{gap:4px;width:96%}nav button{font-size:14px;padding:6px}.brand svg{width:30px}}
 dialog{width:min(96vw,1120px);background:#0e0b1b;color:white;border:1px solid #56416c;border-radius:16px;padding:0;overflow:auto}
 dialog::backdrop{background:#03010af2}
 dialog div{display:flex;justify-content:space-between;align-items:center;padding:5px 18px}
 video{display:block;width:100%;aspect-ratio:16/9;max-height:66svh;background:black}
-:lang(es) h1{font-size:3.95vw}
-@media(min-aspect-ratio: 14/10){.scene{object-fit:contain;height:auto;bottom:10%}}
-@media(max-aspect-ratio:14/10){.scene{height:auto;width:70%;bottom:18%}main{padding-block:6vw}}
-@media(max-width:780px),(max-aspect-ratio:11/10){
-body:before{display:none}header{margin:0 5vw;padding:12px 0}.brand{font-size:clamp(17px,4.7vw,28px)}nav{font-size:14px;gap:6px}
-main{flex-direction:column;justify-content:center;padding:0 0 28px}
-.scene{position:relative;inset:auto;width:100%;height:auto;mask-image:linear-gradient(transparent,#000 19%,#000 79%,transparent)}
-.copy{text-align:center;width:100%;padding:0 4vw;margin-top:-2vw}
-.label,#play{justify-content:center;margin:auto}
-h1,:lang(es) h1{font-size:min(8.5vw,55px);line-height:1.09;margin:.46em 0}
-:lang(es) h1{font-size:min(8vw,52px)}
-p{max-width:24em;margin:0 auto 1.25em;text-wrap:balance}
-footer{font-size:13px;min-height:54px}
-}
-@media(max-width:370px){nav{font-size:12px}.brand{font-size:15px}}
-#help{flex-wrap:wrap;gap:6px 14px;font-size:15px;padding:10px 16px}
-#help a{color:#e5caff;padding:10px 0}
-#retry{font-weight:700}
-#retry[hidden],#status:empty{display:none}
-#lesson{display:flex;align-items:center;justify-content:center;width:fit-content;color:white;text-decoration:none;background:linear-gradient(113deg,#7334ec,#8924d9);border-radius:.65em;font-size:clamp(17px,1.55vw,28px);padding:.9em 1.1em;font-weight:700;margin-bottom:12px}
-#lesson:hover{filter:brightness(1.14)}
-#play{background:#160d2cdb;border:1px solid #b99aec;font-size:clamp(15px,1.2vw,22px)}
-@media(max-width:780px),(max-aspect-ratio:11/10){#lesson{margin-inline:auto}}
-</style>
-</head>
-<body>
-<header><div class="brand"><svg viewBox="0 0 48 48" fill="none" stroke="#ae5aff" stroke-width="5.5" stroke-linecap="round" aria-hidden="true"><path d="M5 20v8m9-16v24m10-31v38m10-29v20m9-15v10"/></svg>Build Your Voice</div>
-<nav aria-label="Language / Idioma"><button lang="en">English</button><span aria-hidden="true">/</span><button lang="es">Español</button></nav></header>
-<main><img class="scene" src="stage.png" width="1672" height="941" alt="" fetchpriority="high">
-<section class="copy"><div class="label">Module 1</div><h1><span>Find your voice.</span><span>Build your confidence.</span><span>Change your world.</span></h1>
-<p>A bilingual public speaking course for high school students.</p>
-<a id="lesson" href="module-1/1-1-finding-your-voice.html">1.1 · Finding Your Voice →</a>
-<button id="play" aria-haspopup="dialog"><span>Watch the trailer</span><small>2:13</small></button></section></main>
-<footer><strong>BuildYourVoice.org</strong><b>Build your voice.</b></footer>
-<dialog aria-labelledby="title"><div><strong id="title">Build Your Voice</strong><button id="dismiss">Close ×</button></div>
+
+#help{display:flex;flex-wrap:wrap;gap:8px;padding:12px}#help a{color:#debaff}#retry[hidden],#status:empty{display:none}
+</style></head><body>
+<header><div class="wrap"><div class="brand"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 104" aria-hidden="true"><path fill="var(--blue,#3187ff)" d="M0 3 22 16 49 71 39 89Z"/><path fill="#ffb400" d="M100 3 78 16 51 71 56 89Z"/><circle cx="50" cy="15" r="7.6" fill="#ffb400"/><path fill="var(--purple,#9836ef)" d="M11 0 42 23Q50 31 58 23L89 0Q62 31 58 52L50 68 42 52Q38 31 11 0M50 74 55 90 50 104 45 90Z"/><path fill="var(--blue,#3187ff)" d="m44 85 5 17-8-12Z"/></svg>Build Your Voice</div><nav aria-label="Language / Idioma"><button lang="en" aria-label="English">EN</button><button lang="es" aria-label="Español">ES</button><button id="theme"></button></nav></div></header>
+<main><div class="bar"><h1 data-es="Aprendizaje de hoy">Today’s Learning</h1><button id="play" aria-haspopup="dialog">▷ <span data-es="Ver el tráiler">Watch the trailer</span> <small>2:13</small></button></div>
+<section class="hero"><img class="scene" src="stage.png" width="1672" height="941" alt="" fetchpriority="high"><div class="copy"><div class="label" data-es="Módulo 1 · Lección 1.1">Module 1 · Lesson 1.1</div><h2 data-es="Encuentra tu voz">Finding Your Voice</h2><p data-es="Puedo presentarme y hacer una pregunta sobre lo que otra persona me cuenta.">I can introduce myself and ask a follow-up question.</p><a id="lesson" data-es="Empezar la lección →" href="module-1/1-1-finding-your-voice.html">Start lesson →</a></div></section>
+<section class="cards"><details><summary><svg viewBox="0 0 36 36" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" fill="none" aria-hidden="true"><path d="M18 3a15 15 0 1 0 15 15M18 10a8 8 0 1 0 8 8M18 18 32 4m-7 7h7m-7 0V4"/></svg><span><span data-es="Impacto">Impact</span><small data-es="Haz que tu mensaje importe.">Make your message matter.</small></span></summary><p data-es="Comparte algo que te encanta. Añade un detalle que explique por qué te importa.">Share one thing you love. Add a detail that tells your listener why it matters to you.</p></details>
+<details><summary><svg viewBox="0 0 36 36" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" fill="none" aria-hidden="true"><path d="M3 15v6m6-13v20m6-25v30m6-21v12m6-17v22m6-15v8"/></svg><span><span data-es="Expresión oral">Delivery</span><small data-es="Dale vida a tu mensaje.">Bring your message to life.</small></span></summary><p data-es="Preséntate dos veces. La segunda vez, haz una pausa antes del detalle que quieres que recuerden.">Say your introduction twice. The second time, pause before the detail you want your listener to remember.</p></details>
+<details><summary><svg viewBox="0 0 36 36" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" fill="none" aria-hidden="true"><path d="M4 24a14 14 0 0 1 28 0M3 25h30M8 31h20M18 2v3M4 7l3 3M32 7l-3 3"/></svg><span><span data-es="Confianza">Confidence</span><small data-es="Confía en tu voz.">Believe in your voice.</small></span></summary><p data-es="Practica tu primera frase a solas. Cuando te sientas a gusto, dísela a alguien de confianza.">Try your first sentence on your own. When you’re ready, say it to someone you trust.</p></details></section></main><footer><strong>BuildYourVoice.org</strong><span data-es="Encuentra tu voz. Fortalece tu confianza. Cambia tu mundo.">Find your voice. Build your confidence. Change your world.</span></footer>
+<dialog aria-labelledby="title"><div><strong id="title">Build Your Voice</strong><button id="dismiss" data-es="Cerrar ×">Close ×</button></div>
 <video controls playsinline preload="none" aria-labelledby="title">
 <track kind="subtitles" srclang="en" label="English" src="trailer.en.vtt">
 <track kind="subtitles" srclang="es" label="Español" src="trailer.es.vtt">
 </video>
 <div id="help"><span id="status" role="status"></span><button hidden id="retry">Try again</button><a id="direct" href="voice-mobile-v8.mp4" target="_blank" rel="noopener">Open video directly ↗︎</a></div></dialog>
 <script>
-const $=s=>document.querySelector(s), modal=$('dialog'),langs=document.querySelectorAll('nav button');
-const fields=['.label','h1 span:first-child','h1 span:nth-child(2)','h1 span:last-child','p','#play span','#dismiss'];
-const en=fields.map(f=>$(f).textContent), es=['Módulo 1','Encuentra tu voz.','Gana confianza en ti.','Cambia tu mundo.','Un curso bilingüe para estudiantes de preparatoria que quieren aprender a hablar en público.','Mira el tráiler','Cerrar ×'];
+const $=s=>document.querySelector(s), modal=$('dialog'),langs=document.querySelectorAll('nav button[lang]');
+
+const root=document.documentElement,theme=$('#theme'),labels=[...document.querySelectorAll('[data-es]')].map(el=>[el,el.textContent]);
+let light=matchMedia('(prefers-color-scheme: light)').matches;
+try{light=(localStorage.getItem('byv-home-theme')||(light?'light':'dark'))==='light'}catch{}
+function paint(){
+ root.classList.toggle('light',light);
+ theme.textContent=light?'☾':'☀';
+ theme.setAttribute('aria-label',root.lang==='es'?(light?'Activar modo oscuro':'Activar modo claro'):(light?'Switch to dark mode':'Switch to light mode'));
+ $('meta[name="theme-color"]').content=light?'#ffffff':'#15172d';
+}
+theme.onclick=()=>{light=!light;paint();try{localStorage.setItem('byv-home-theme',light?'light':'dark')}catch{}};
 function render(lang){
-const spanish=lang==='es';
-document.documentElement.lang=lang;
-$('#lesson').textContent=spanish?'1.1 · Encuentra tu voz →':'1.1 · Finding Your Voice →';
+ const spanish=lang==='es';root.lang=lang;paint();
+ labels.forEach(([el,en])=>el.textContent=spanish?el.dataset.es:en);
 $('#lesson').search='?lang='+lang;
 $('#retry').textContent=spanish?'Volver a intentar':'Try again';
 $('#direct').textContent=spanish?'Abrir el video directamente ↗︎':'Open video directly ↗︎';
-fields.forEach((f,i)=>$(f).textContent=(spanish?es:en)[i]);
 document.title='Build Your Voice · '+$('.label').textContent;
 langs.forEach(b=>b.setAttribute('aria-pressed',b.lang===lang));
 $('img').alt=spanish?'Imani habla al micrófono mientras Jordan, Maya y Mateo la escuchan.':'Imani speaks into the microphone as Jordan, Maya and Mateo listen.';
-$('footer b').textContent=spanish?'Desarrolla tu voz.':'Build your voice.';
+
 }
 langs.forEach(b=>b.onclick=()=>{render(b.lang);try{localStorage.setItem('byv-language',b.lang)}catch{}});
 let language=new URLSearchParams(location.search).get('lang');
